@@ -1,0 +1,382 @@
+# Référence des shortcodes du thème, affichée par le shortcode `shortcodes-ref`.
+# À mettre à jour en même temps que layouts/shortcodes/*.html.
+#
+# summary, desc et notes sont du Markdown : ne pas y écrire de shortcode littéral, Hugo l exécuterait.
+# Champs :
+#   name      : nom du shortcode
+#   category  : regroupement dans la référence
+#   summary   : description courte (Markdown)
+#   inner     : true si le shortcode s'ouvre et se ferme ({{< x >}}...{{< /x >}})
+#   params    : liste de paramètres (name, default, desc). Un nom numérique (0, 1…) = paramètre positionnel
+#   example   : exemple d'utilisation (écrit sans les délimiteurs d'échappement)
+#   doc       : page du tuto contenant des exemples rendus (chemin passé à relref)
+
+categories:
+  - Mise en page
+  - Images et médias
+  - Liens
+  - Diagrammes
+  - Divers
+
+shortcodes:
+  - name: tabs
+    category: Mise en page
+    summary: Conteneur d'onglets. Ne contient que des shortcodes `tab`.
+    inner: true
+    params:
+      - name: groupId
+        default: default
+        desc: Les blocs d'onglets d'une même page partageant le même `groupId` changent d'onglet ensemble.
+    example: |
+      {{< tabs >}}
+      {{% tab name="Linux" %}}Contenu **Markdown**{{% /tab %}}
+      {{% tab name="Windows" %}}Autre contenu{{% /tab %}}
+      {{< /tabs >}}
+    doc: layout
+
+  - name: tab
+    category: Mise en page
+    summary: Un onglet, à placer dans `tabs`. Utiliser les délimiteurs `%` (voir `tabs`) pour que le contenu soit interprété en Markdown.
+    inner: true
+    params:
+      - name: name
+        desc: "**Obligatoire.** Titre de l'onglet."
+    doc: layout
+
+  - name: split
+    category: Mise en page
+    summary: Colonnes côte à côte. Le contenu est découpé en colonnes par des lignes `---`.
+    inner: true
+    params:
+      - name: "0, 1, 2…"
+        default: "100"
+        desc: Largeur de chaque colonne, en `%` (le `%` est facultatif).
+    example: |
+      {{< split 50 50 >}}
+      Colonne de gauche
+      ---
+      Colonne de droite
+      {{< /split >}}
+    doc: layout
+
+  - name: center
+    category: Mise en page
+    summary: Centre son contenu (Markdown, images, cartes…).
+    inner: true
+    example: |
+      {{< center >}}Texte centré{{< /center >}}
+    doc: layout
+
+  - name: vs
+    category: Mise en page
+    summary: Espace vertical (valeur négative pour réduire l'espace).
+    params:
+      - name: "0"
+        default: "0"
+        desc: Hauteur. Un nombre seul est en `rem`, sinon toute unité CSS (`20px`…).
+    example: |
+      {{< vs 2 >}}
+    doc: layout
+
+  - name: note
+    category: Mise en page
+    summary: Carte de note avec un titre. Des lignes `---` séparent plusieurs sous-cartes.
+    inner: true
+    params:
+      - name: title
+        desc: Titre de la note.
+      - name: size
+        desc: "Taille : `medium`, `large`, `wide` ou `double` (double largeur)."
+    example: |
+      {{< note title="À retenir" >}}
+      Premier point
+      ---
+      Second point
+      {{< /note >}}
+
+  - name: note-group
+    category: Mise en page
+    summary: Regroupe plusieurs `note` dans une même grille.
+    inner: true
+    params:
+      - name: size
+        desc: Même valeurs que pour `note`.
+
+  - name: alert
+    category: Mise en page
+    summary: Bandeau d'alerte avec icône. Préférer les admonitions (`> [!NOTE]`) dans la plupart des cas.
+    inner: true
+    params:
+      - name: type
+        desc: "`success`, `info`, `warning` ou `danger`."
+    example: |
+      {{< alert type="warning" >}}Attention !{{< /alert >}}
+    doc: admonitions
+
+  - name: img
+    category: Images et médias
+    summary: Image avec options de taille, d'alignement et variante pour le thème sombre.
+    params:
+      - name: src
+        desc: "**Obligatoire.** Chemin de l'image."
+      - name: src_dark
+        desc: Image affichée à la place en thème sombre.
+      - name: title
+        desc: Texte alternatif.
+      - name: width
+        desc: Largeur (attribut HTML).
+      - name: height
+        desc: Hauteur (attribut HTML).
+      - name: align
+        desc: "Alignement : `left`, `center`, `right`."
+      - name: float
+        desc: "Habillage du texte : `left` ou `right`."
+      - name: verticalMargin
+        desc: Ajoute une marge verticale (toute valeur non vide).
+      - name: rounded
+        default: "false"
+        desc: Coins arrondis (`true`).
+    example: |
+      {{< img src="schema.svg" src_dark="schema_dark.svg" width="400" align="center" >}}
+    doc: content
+
+  - name: rimg
+    category: Images et médias
+    summary: Image responsive (plusieurs résolutions générées). L'image doit être dans le dossier `assets/` du site.
+    params:
+      - name: src
+        desc: "**Obligatoire.** Chemin de l'image dans `assets/`."
+      - name: alt
+        desc: Texte alternatif.
+      - name: sizes
+        desc: Attribut HTML `sizes`.
+
+  - name: figure
+    category: Images et médias
+    summary: Figure numérotée automatiquement avec légende (« Figure N — … »).
+    inner: true
+    params:
+      - name: caption
+        desc: Légende (alias `title`, ou paramètre positionnel `0`).
+    example: |
+      {{< figure caption="Mon schéma" >}}
+      {{< img src="schema.svg" >}}
+      {{< /figure >}}
+    notes: |
+      Par défaut la numérotation continue sur toutes les pages du cours. Pour la remettre à zéro à chaque page, ajouter `figureCounterScope: page` dans l'en-tête de la page racine du cours.
+
+  - name: inline-icon
+    category: Images et médias
+    summary: Petite image affichée dans le texte, à la hauteur de la ligne.
+    params:
+      - name: src
+        desc: "**Obligatoire.** Chemin de l'image."
+      - name: src_dark
+        desc: Variante pour le thème sombre.
+      - name: height
+        default: 1em
+        desc: Hauteur.
+      - name: width
+        desc: Largeur.
+      - name: alt
+        desc: Texte alternatif.
+      - name: title
+        desc: Info-bulle.
+      - name: inverted
+        desc: Inverse les couleurs (`true`).
+      - name: invertLight
+        desc: Inverse les couleurs en thème clair seulement.
+      - name: invertDark
+        desc: Inverse les couleurs en thème sombre seulement.
+      - name: class
+        desc: Classe CSS supplémentaire.
+    doc: content
+
+  - name: video
+    category: Images et médias
+    summary: Vidéo locale avec lecteur.
+    params:
+      - name: src
+        desc: "**Obligatoire.** Chemin de la vidéo."
+      - name: type
+        default: video/mp4
+        desc: Type MIME.
+      - name: title
+        desc: Texte alternatif.
+      - name: width
+        desc: Largeur.
+      - name: height
+        desc: Hauteur.
+      - name: align
+        desc: "`left`, `center`, `right`."
+      - name: float
+        desc: "`left` ou `right`."
+      - name: verticalMargin
+        desc: Ajoute une marge verticale.
+      - name: rounded
+        default: "false"
+        desc: Coins arrondis.
+    doc: content
+
+  - name: embed-pdf
+    category: Images et médias
+    summary: Lecteur PDF intégré (page par page, avec bouton de téléchargement).
+    params:
+      - name: src
+        desc: "**Obligatoire.** Chemin du PDF."
+      - name: page
+        default: "1"
+        desc: Page affichée au départ.
+      - name: hidePaginator
+        default: "false"
+        desc: Masque la barre de navigation.
+    doc: content
+
+  - name: frame-pdf
+    category: Images et médias
+    summary: PDF affiché dans le lecteur du navigateur (iframe).
+    params:
+      - name: src
+        desc: "**Obligatoire.** Chemin du PDF."
+      - name: page
+        desc: Page affichée au départ.
+      - name: width
+        default: 100%
+        desc: Largeur.
+      - name: height
+        default: "800"
+        desc: Hauteur.
+      - name: title
+        default: PDF
+        desc: Titre (accessibilité).
+      - name: class
+        desc: Classe CSS.
+    doc: content
+
+  - name: gist
+    category: Images et médias
+    summary: Intègre un Gist GitHub.
+    params:
+      - name: user
+        desc: Utilisateur GitHub (ou positionnel `0`).
+      - name: id
+        desc: Identifiant du Gist (ou positionnel `1`).
+      - name: file
+        desc: N'affiche qu'un fichier du Gist (ou positionnel `2`).
+    doc: rich-content
+
+  - name: mastodon
+    category: Images et médias
+    summary: Intègre un post Mastodon.
+    params:
+      - name: user
+        desc: Nom d'utilisateur.
+      - name: id
+        desc: Identifiant du post.
+      - name: server
+        default: mastodon.social
+        desc: Instance.
+
+  - name: button
+    category: Liens
+    summary: Lien affiché sous forme de bouton. Le contenu est le libellé.
+    inner: true
+    params:
+      - name: href
+        desc: "**Obligatoire.** Cible du lien."
+      - name: icon
+        desc: "Classes de l'icône Font Awesome (ex. `fas fa-download`)."
+      - name: icon-position
+        default: left
+        desc: "`left` ou `right`."
+      - name: new-tab
+        default: "false"
+        desc: Ouvre dans un nouvel onglet (`true`).
+      - name: target
+        desc: "Alternative à `new-tab` : `_blank` ou `_self`."
+      - name: class
+        desc: Classe CSS supplémentaire.
+    example: |
+      {{< button href="sujet.pdf" icon="fas fa-download" >}}Télécharger{{< /button >}}
+    doc: links
+
+  - name: card
+    category: Liens
+    summary: Carte cliquable vers une autre page ou section du site.
+    params:
+      - name: ref
+        desc: "**Obligatoire.** Chemin de la page (alias `path`, ou positionnel `0`)."
+      - name: width
+        default: 24rem
+        desc: Largeur de la carte (ou positionnel `1`).
+    doc: links
+
+  - name: mermaid
+    category: Diagrammes
+    summary: Diagramme Mermaid (le contenu est le code Mermaid).
+    inner: true
+    params:
+      - name: align
+        default: center
+        desc: Alignement.
+      - name: background
+        default: none
+        desc: Couleur de fond CSS.
+    doc: mermaid
+
+  - name: wavedrom
+    category: Diagrammes
+    summary: Chronogramme ou schéma logique WaveDrom (le contenu est le code WaveJSON).
+    inner: true
+    params:
+      - name: align
+        default: center
+        desc: Alignement.
+      - name: background
+        default: none
+        desc: Couleur de fond CSS.
+      - name: width
+        desc: Largeur.
+      - name: height
+        desc: Hauteur.
+      - name: float
+        desc: "`left` ou `right`."
+      - name: verticalMargin
+        desc: Ajoute une marge verticale.
+      - name: rounded
+        default: "false"
+        desc: Coins arrondis.
+      - name: class
+        desc: Classe CSS supplémentaire.
+    doc: wavedrom
+
+  - name: operation
+    category: Diagrammes
+    summary: Opération posée (binaire, hexadécimal…) avec résultat.
+    params:
+      - name: a
+        desc: Premier opérande.
+      - name: b
+        desc: Second opérande.
+      - name: op
+        desc: Opérateur affiché (`+`, `AND`…).
+      - name: r
+        desc: Résultat.
+      - name: bold
+        desc: "Motif dont le groupe entre parenthèses est mis en valeur dans `r` (ex. `0b0101_00(1)0`)."
+      - name: align
+        desc: "`left`, `center`, `right`."
+      - name: float
+        desc: "`left` ou `right`."
+    example: |
+      {{< operation a="0b0110" op="AND" b="0b0011" r="0b0010" bold="0b00(1)0" >}}
+
+  - name: counter
+    category: Divers
+    summary: Compteur qui s'incrémente à chaque appel sur la page (1, 2, 3…).
+    params:
+      - name: tag
+        default: default
+        desc: Nom du compteur (ou positionnel `0`). Chaque nom a son propre compteur.
+    example: |
+      Exercice {{< counter "exo" >}}

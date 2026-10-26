@@ -1,0 +1,38 @@
+{{/*
+Shortcode: shortcodes-ref
+Renders the theme's shortcode reference from data/shortcodes.yaml.
+Params:
+ - category (optional): only render this category
+*/}}
+{{- $ref := hugo.Data.shortcodes -}}
+{{- $only := .Get "category" -}}
+{{- range $cat := $ref.categories -}}
+  {{- if or (not $only) (eq $only $cat) -}}
+    {{- $items := where $ref.shortcodes "category" $cat -}}
+    {{- if $items }}
+<h2 id="{{ anchorize $cat }}">{{ $cat }}</h2>
+      {{- range $items }}
+<h3 id="sc-{{ .name }}"><code>{{ .name }}</code></h3>
+<p>{{ .summary | $.Page.RenderString (dict "display" "inline") }}
+  {{- if .inner }} <em>(shortcode ouvrant/fermant)</em>{{ end }}
+  {{- with .doc }}{{ with $.Page.CurrentSection.GetPage . }} — <a href="{{ .RelPermalink }}">voir des exemples</a>{{ end }}{{ end }}</p>
+        {{- with .params }}
+<table>
+  <thead><tr><th>Paramètre</th><th>Défaut</th><th>Description</th></tr></thead>
+  <tbody>
+          {{- range . }}
+    <tr>
+      <td><code>{{ .name }}</code></td>
+      <td>{{ with .default }}<code>{{ . }}</code>{{ end }}</td>
+      <td>{{ .desc | $.Page.RenderString (dict "display" "inline") }}</td>
+    </tr>
+          {{- end }}
+  </tbody>
+</table>
+        {{- end }}
+        {{- with .notes }}{{ . | $.Page.RenderString }}{{ end }}
+        {{- with .example }}{{ transform.Highlight (trim . "\n") "markdown" }}{{ end }}
+      {{- end }}
+    {{- end }}
+  {{- end -}}
+{{- end -}}
