@@ -1,0 +1,54 @@
+// Palette des admonitions (hugo-admonitions).
+//
+// À partir de la v0.12.4, hugo-admonitions utilise une palette OKLCH plus terne
+// (ex. « warning » brun/gris). On rétablit ici la palette d'origine (v0.12.0),
+// utilisée à l'identique en mode clair et en mode sombre comme auparavant.
+//
+// Les sélecteurs sont volontairement plus spécifiques que ceux du module
+// (`:root` et `html[data-theme="dark"]`) : la feuille du module est chargée
+// après celle du thème, à spécificité égale elle l'emporterait.
+html:root,
+html:root[data-theme="dark"] {
+  --adm-abstract: #209fb5;
+  --adm-abstract-rgb: 32, 159, 181;
+  --adm-caution: #e64553;
+  --adm-caution-rgb: 230, 69, 83;
+  --adm-code: #7287fd;
+  --adm-code-rgb: 114, 135, 253;
+  --adm-conclusion: #dd7878;
+  --adm-conclusion-rgb: 221, 120, 120;
+  --adm-danger: #fe640b;
+  --adm-danger-rgb: 254, 100, 11;
+  --adm-error: #d20f39;
+  --adm-error-rgb: 210, 15, 57;
+  --adm-example: #dc8a78;
+  --adm-example-rgb: 220, 138, 120;
+  --adm-experiment: #51bb2a;
+  --adm-experiment-rgb: 81, 187, 42;
+  --adm-goal: #e64553;
+  --adm-goal-rgb: 230, 69, 83;
+  --adm-idea: #df8e1d;
+  --adm-idea-rgb: 223, 142, 29;
+  --adm-important: #7d4dda;
+  --adm-important-rgb: 125, 77, 218;
+  --adm-info: #04a5e5;
+  --adm-info-rgb: 4, 165, 229;
+  --adm-memo: #e64553;
+  --adm-memo-rgb: 230, 69, 83;
+  --adm-note: #096ae1;
+  --adm-note-rgb: 9, 106, 225;
+  --adm-notify: #0d48bd;
+  --adm-notify-rgb: 13, 72, 189;
+  --adm-question: #179299;
+  --adm-question-rgb: 23, 146, 153;
+  --adm-quote: #7287fd;
+  --adm-quote-rgb: 114, 135, 253;
+  --adm-success: #40a02b;
+  --adm-success-rgb: 64, 160, 43;
+  --adm-task: #8839ef;
+  --adm-task-rgb: 136, 57, 239;
+  --adm-tip: #179299;
+  --adm-tip-rgb: 23, 146, 153;
+  --adm-warning: #df8e1d;
+  --adm-warning-rgb: 223, 142, 29;
+}
