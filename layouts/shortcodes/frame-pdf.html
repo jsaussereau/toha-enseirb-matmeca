@@ -19,6 +19,7 @@
 {{- end -}}
 
 <iframe
+	data-frame-pdf
 	src="{{ $iframeSrc | safeURL }}"
 	title="{{ $title }}"
 	width="{{ $width }}"
@@ -27,3 +28,31 @@
 	loading="lazy"
 	{{- with $class }} class="{{ . }}"{{ end -}}
 ></iframe>
+
+{{- if not (.Page.Store.Get "frame-pdf-scroll-guard") -}}
+{{- .Page.Store.Set "frame-pdf-scroll-guard" true -}}
+<script>
+(function () {
+  let hovered = null;
+  let x = window.scrollX, y = window.scrollY;
+  function bind() {
+    document.querySelectorAll('iframe[data-frame-pdf]').forEach(function (f) {
+      f.addEventListener('mouseenter', function () { hovered = f; x = window.scrollX; y = window.scrollY; });
+      f.addEventListener('mouseleave', function () { if (hovered === f) hovered = null; });
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind);
+  else bind();
+  window.addEventListener('scroll', function () {
+    const f = document.activeElement;
+    if (f && f === hovered) {
+      if (window.scrollX !== x || window.scrollY !== y) {
+        window.scrollTo({ left: x, top: y, behavior: 'instant' });
+      }
+    } else {
+      x = window.scrollX; y = window.scrollY;
+    }
+  }, { passive: true });
+})();
+</script>
+{{- end -}}
