@@ -1,0 +1,95 @@
+{{- /*
+  An Overslides deck, or one of its slides, in a page of a Hugo site.
+  Source: overslides-modules/lti/client/hugo/overslides.html (keep both in step).
+
+    {{< overslides src="https://overslides.example/lti/embed/AbC123/" >}}
+    {{< overslides src="https://overslides.example/lti/embed/AbC123/" slide="q3" >}}
+    {{< overslides src="..." slide="2" ratio="4/3" width="720" >}}
+    {{< overslides src="..." slide="q3" ratio="fit" scheme="page" >}}
+    {{< overslides src="..." slide="q3" ratio="fit" minw="400" maxw="800" >}}
+
+  src: the address the Share dialog gives (Graded exercises, Put it in a page);
+  a plain published deck (/s/<token>/) works the same, without grades.
+  slide: a slide's id, or its number from 1; the reader cannot leave it.
+  ratio: the frame's shape; "fit" for a deck written with `ratio: fit` (the
+  frame takes the size of the slide's content, `align` places it) or
+  `ratio: fit-width` (the frame fills the width, its height follows the slide).
+  minw, maxw: for a `fit-width` deck, the narrowest and widest the slide is
+  laid out (320 and 1000 px by default); outside, it is scaled.
+  align: where a `fit` frame narrower than the line sits: left, center, right.
+  scheme: the deck's look, for a deck with a dark theme (`theme-dark:`):
+  "light", "dark", "auto" (the reader's system), or "page" (this site's own
+  light/dark switch: a `dark` class or data-theme="dark" on <html> or <body>,
+  followed when it changes). Left out: what the deck's header says.
+  No comment and no blank line in the script below: Hugo strips JS
+  comments, and a blank line left inside a {{% tab %}} (Markdown) would end
+  the HTML block and print the rest of the script as text.
+*/ -}}
+{{- $src := .Get "src" -}}
+{{- if not $src -}}
+	{{- errorf "The %q shortcode requires a 'src' argument: %s" .Name .Position -}}
+{{- end -}}
+{{- $slide := .Get "slide" -}}
+{{- $ratio := .Get "ratio" | default "16/9" -}}
+{{- $width := .Get "width" | default "960" -}}
+{{- $scheme := .Get "scheme" -}}
+{{- $align := .Get "align" | default "center" -}}
+{{- $fit := eq $ratio "fit" -}}
+{{- $page := eq $scheme "page" -}}
+{{- /* one id per frame of the page, wherever it sits (.Ordinal restarts inside a tab) */ -}}
+{{- .Page.Store.Add "ovs-frames" 1 -}}
+{{- $id := printf "ovs-frame-%d" (.Page.Store.Get "ovs-frames") -}}
+{{- $q := slice -}}
+{{- if $slide }}{{ $q = $q | append (printf "slide=%s" (urlquery $slide)) }}{{ end -}}
+{{- if and $scheme (not $page) }}{{ $q = $q | append (printf "scheme=%s" (urlquery $scheme)) }}{{ end -}}
+{{- with .Get "minw" }}{{ $q = $q | append (printf "minw=%s" (urlquery .)) }}{{ end -}}
+{{- with .Get "maxw" }}{{ $q = $q | append (printf "maxw=%s" (urlquery .)) }}{{ end -}}
+{{- if $q }}{{ $src = printf "%s?%s" $src (delimit $q "&") }}{{ end -}}
+{{- $margin := cond (eq $align "left") "0 auto 0 0" (cond (eq $align "right") "0 0 0 auto" "0 auto") -}}
+<div class="overslides-embed" style="max-width:{{ $width }}px;margin:1.5em auto">
+  {{- $style := printf "width:100%%;max-width:100%%;margin:%s;aspect-ratio:%s;border:0;display:block" $margin (cond $fit "16/9" $ratio) }}
+  {{- if $page }}
+  <iframe id="{{ $id }}" data-src="{{ $src }}" style="{{ $style | safeCSS }}" allow="fullscreen; clipboard-write" allowfullscreen loading="lazy" title="{{ .Get "title" | default "Overslides" }}"></iframe>
+  {{- else }}
+  <iframe id="{{ $id }}" src="{{ $src }}" style="{{ $style | safeCSS }}" allow="fullscreen; clipboard-write" allowfullscreen loading="lazy" title="{{ .Get "title" | default "Overslides" }}"></iframe>
+  {{- end }}
+</div>
+{{- if or $fit $page }}
+<script>
+(function () {
+  var f = document.getElementById({{ $id }});
+  {{- if $fit }}
+  window.addEventListener('message', function (e) {
+    var d = e.data;
+    if (e.source !== f.contentWindow || !d || d.ovs !== 'size' || !(d.w > 0) || !(d.h > 0)) return;
+    f.style.width = d.box ? d.w + 'px' : '100%';
+    f.style.aspectRatio = d.w + ' / ' + d.h;
+  });
+  f.addEventListener('load', function () { try { f.contentWindow.postMessage({ ovs: 'size?' }, '*'); } catch (e) { } });
+  {{- end }}
+  {{- if $page }}
+  function scheme() {
+    var l = [document.documentElement, document.body];
+    for (var i = 0; i < l.length; i++) {
+      var n = l[i], t = (n.getAttribute('data-theme') || n.getAttribute('data-bs-theme') || n.getAttribute('data-mode') || '').toLowerCase();
+      if (t === 'dark' || n.classList.contains('dark')) return 'dark';
+      if (t === 'light' || n.classList.contains('light')) return 'light';
+    }
+    return 'auto';
+  }
+  var shown = scheme();
+  f.src = f.getAttribute('data-src') + (f.getAttribute('data-src').indexOf('?') < 0 ? '?' : '&') + 'scheme=' + shown;
+  var tell = function () {
+    var s = scheme();
+    if (s === shown) return;
+    shown = s;
+    try { f.contentWindow.postMessage({ ovs: 'scheme', scheme: s }, '*'); } catch (e) { }
+  };
+  f.addEventListener('load', function () { shown = scheme(); try { f.contentWindow.postMessage({ ovs: 'scheme', scheme: shown }, '*'); } catch (e) { } });
+  var o = new MutationObserver(tell), at = { attributes: true, attributeFilter: ['class', 'data-theme', 'data-bs-theme', 'data-mode'] };
+  o.observe(document.documentElement, at);
+  o.observe(document.body, at);
+  {{- end }}
+})();
+</script>
+{{- end }}

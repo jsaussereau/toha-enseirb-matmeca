@@ -253,6 +253,40 @@ shortcodes:
         desc: Classe CSS.
     doc: content
 
+  - name: overslides
+    category: Images et médias
+    summary: "Deck [Overslides](https://overslides.com) ou une seule de ses diapositives (iframe), avec ou sans questions notées dans Moodle (LTI)."
+    params:
+      - name: src
+        desc: "**Obligatoire.** Adresse donnée par *Partager › Exercices notés › Mettre dans une page* (`…/lti/embed/<jeton>/`), ou d'un deck publié (`…/s/<jeton>/`)."
+      - name: slide
+        desc: "N'affiche que cette diapositive : son `id:` ou son numéro (à partir de 1). Le lecteur ne peut pas en sortir."
+      - name: ratio
+        default: 16/9
+        desc: "Proportions du cadre. `fit` pour un deck écrit avec `ratio: fit` (cadre à la taille du contenu) ou `ratio: fit-width` (cadre sur toute la largeur, hauteur du contenu, texte à sa taille)."
+      - name: align
+        default: center
+        desc: "Position d'un cadre `ratio: fit` plus étroit que la ligne : `left`, `center`, `right`."
+      - name: minw
+        default: "320"
+        desc: "Deck `ratio: fit-width` : largeur minimale de mise en page (en dessous, la diapositive est réduite)."
+      - name: maxw
+        default: "1000"
+        desc: "Deck `ratio: fit-width` : largeur maximale de mise en page (au-delà, la diapositive est centrée)."
+      - name: scheme
+        desc: "Aspect d'un deck qui a un thème sombre (`theme-dark:`) : `light`, `dark`, `auto` (réglage système du lecteur) ou `page` (suit le bouton clair/sombre du site, même changé en cours de lecture). Omis : le `scheme:` du deck décide."
+      - name: width
+        default: "960"
+        desc: Largeur maximale en pixels.
+      - name: title
+        default: Overslides
+        desc: Titre (accessibilité).
+    notes: |
+      Un deck écrit avec `bg: transparent` laisse voir la page à travers ses diapositives (sauf couverture et pages de section).
+      Pour des questions notées, l'activité doit avoir été ouverte une fois depuis Moodle.
+    example: |
+      {{< overslides src="https://app.overslides.com/lti/embed/AbC123/" slide="q3" ratio="fit" scheme="page" >}}
+
   - name: gist
     category: Images et médias
     summary: Intègre un Gist GitHub.
