@@ -17,6 +17,9 @@
   minw, maxw: for a `fit-width` deck, the narrowest and widest the slide is
   laid out (320 and 1000 px by default); outside, it is scaled.
   align: where a `fit` frame narrower than the line sits: left, center, right.
+  fullscreen: "on" adds a button over the frame's corner that shows it full
+  screen, and back (Esc too): for a slide too rich for the page's width.
+  A `fit-width` slide then grows past `maxw` to fill the screen.
   scheme: the deck's look, for a deck with a dark theme (`theme-dark:`):
   "light", "dark", "auto" (the reader's system), or "page" (this site's own
   light/dark switch: a `dark` class or data-theme="dark" on <html> or <body>,
@@ -36,6 +39,7 @@
 {{- $align := .Get "align" | default "center" -}}
 {{- $fit := eq $ratio "fit" -}}
 {{- $page := eq $scheme "page" -}}
+{{- $fs := eq (.Get "fullscreen") "on" -}}
 {{- /* one id per frame of the page, wherever it sits (.Ordinal restarts inside a tab) */ -}}
 {{- .Page.Store.Add "ovs-frames" 1 -}}
 {{- $id := printf "ovs-frame-%d" (.Page.Store.Get "ovs-frames") -}}
@@ -44,9 +48,29 @@
 {{- if and $scheme (not $page) }}{{ $q = $q | append (printf "scheme=%s" (urlquery $scheme)) }}{{ end -}}
 {{- with .Get "minw" }}{{ $q = $q | append (printf "minw=%s" (urlquery .)) }}{{ end -}}
 {{- with .Get "maxw" }}{{ $q = $q | append (printf "maxw=%s" (urlquery .)) }}{{ end -}}
+{{- if $fs }}{{ $q = $q | append "grow=on" }}{{ end -}}
 {{- if $q }}{{ $src = printf "%s?%s" $src (delimit $q "&") }}{{ end -}}
 {{- $margin := cond (eq $align "left") "0 auto 0 0" (cond (eq $align "right") "0 0 0 auto" "0 auto") -}}
+{{- if and $fs (not (.Page.Store.Get "ovs-fs-css")) }}
+{{- .Page.Store.Set "ovs-fs-css" true }}
+<style>
+.overslides-embed{position:relative}
+.overslides-fs{position:absolute;top:6px;right:6px;z-index:2;width:32px;height:32px;padding:0;border:0;border-radius:7px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;color:#fff;background:rgba(13,34,67,.55);opacity:.75;transition:opacity .15s}
+.overslides-fs:hover,.overslides-fs:focus-visible{opacity:1}
+.overslides-fs svg{width:18px;height:18px}
+.overslides-fs .ovs-out,.overslides-embed:fullscreen .overslides-fs .ovs-in{display:none}
+.overslides-embed:fullscreen .overslides-fs .ovs-out{display:block}
+.overslides-embed:fullscreen{max-width:none!important;margin:0!important;display:flex;align-items:center;justify-content:center;background:#fff}
+html[data-theme='dark'] .overslides-embed:fullscreen,html.dark .overslides-embed:fullscreen{background:#0f1724}
+.overslides-embed:fullscreen>iframe{width:100%!important;height:100%!important;max-width:none!important;aspect-ratio:auto!important}
+</style>
+{{- end }}
 <div class="overslides-embed" style="max-width:{{ $width }}px;margin:1.5em auto">
+  {{- if $fs }}
+  {{- $fsl := cond (eq .Page.Language.Lang "fr") "Plein écran" "Full screen" }}
+  <button type="button" class="overslides-fs" title="{{ $fsl }}" aria-label="{{ $fsl }}"><svg class="ovs-in" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="ovs-out" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 2v4H2M14 6h-4V2M10 14v-4h4M2 10h4v4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  {{- end }}
   {{- $style := printf "width:100%%;max-width:100%%;margin:%s;aspect-ratio:%s;border:0;display:block" $margin (cond $fit "16/9" $ratio) }}
   {{- if $page }}
   <iframe id="{{ $id }}" data-src="{{ $src }}" style="{{ $style | safeCSS }}" allow="fullscreen; clipboard-write" allowfullscreen loading="lazy" title="{{ .Get "title" | default "Overslides" }}"></iframe>
@@ -54,10 +78,17 @@
   <iframe id="{{ $id }}" src="{{ $src }}" style="{{ $style | safeCSS }}" allow="fullscreen; clipboard-write" allowfullscreen loading="lazy" title="{{ .Get "title" | default "Overslides" }}"></iframe>
   {{- end }}
 </div>
-{{- if or $fit $page }}
+{{- if or $fit $page $fs }}
 <script>
 (function () {
   var f = document.getElementById({{ $id }});
+  {{- if $fs }}
+  var w = f.parentNode, d = document;
+  w.querySelector('.overslides-fs').addEventListener('click', function () {
+    if ((d.fullscreenElement || d.webkitFullscreenElement) === w) (d.exitFullscreen || d.webkitExitFullscreen).call(d);
+    else if (w.requestFullscreen || w.webkitRequestFullscreen) (w.requestFullscreen || w.webkitRequestFullscreen).call(w);
+  });
+  {{- end }}
   {{- if $fit }}
   window.addEventListener('message', function (e) {
     var d = e.data;
